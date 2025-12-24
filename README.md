@@ -1,18 +1,19 @@
-# WASM SQLite Web App 🚀
+# 生财有术灵感库 💡
 
-一个使用 WebAssembly 技术的纯静态前端应用，可在浏览器中读取 SQLite 数据库并美观地渲染 HTML 片段。
+一个使用 WebAssembly 技术的纯静态前端应用，在浏览器中展示来自「生财有术」社群的真实点子与灵感。
 
-![App Screenshot](/.gemini/antigravity/brain/a6c1c2fc-c3c4-49bb-9db3-147056859b82/app_screenshot_1766560346603.png)
+**🌐 在线访问：[https://scys-web-five.vercel.app/](https://scys-web-five.vercel.app/)**
 
 ## ✨ 特性
 
 - 🎯 **纯静态部署** - 无需后端服务器，可部署到任何静态托管平台
 - ⚡ **WASM 驱动** - 使用 sql.js 在浏览器中运行 SQLite，性能优异
-- 🔍 **实时搜索** - 快速搜索标题和内容
-- 🏷️ **分类过滤** - 按类别筛选 HTML 片段
+- 🔍 **实时搜索** - 快速搜索标题和内容，找到需要的灵感
+- 🏷️ **分类过滤** - 按类别筛选不同主题的灵感点子
 - 🎨 **现代化设计** - 深色主题 + 渐变色彩 + 流畅动画
 - 📱 **响应式布局** - 完美适配桌面和移动设备
 - 💾 **离线可用** - 数据库本地加载，支持离线访问
+- 🚀 **懒加载优化** - 分批渲染，滚动加载更多内容
 
 ## 🚀 快速开始
 
@@ -22,19 +23,13 @@
 npm install
 ```
 
-### 生成示例数据库
-
-```bash
-npm run generate-db
-```
-
 ### 启动开发服务器
 
 ```bash
 npm run dev
 ```
 
-访问 http://localhost:5173/
+访问 http://localhost:5173/ 即可查看灵感库。
 
 ### 构建生产版本
 
@@ -56,11 +51,13 @@ npm run build
 
 ```
 scys_web/
+├── assets/
+│   └── sc.db                # 生财有术数据库
 ├── public/
-│   ├── database.sqlite      # SQLite 数据库
+│   ├── database.sqlite      # (可选) 自定义数据库
 │   └── sql-wasm.wasm        # WASM 二进制文件
 ├── scripts/
-│   └── generate_db.js       # 数据库生成脚本
+│   └── generate_db.js       # 示例数据库生成脚本
 ├── src/
 │   ├── services/
 │   │   └── db.ts           # 数据库服务层
@@ -70,32 +67,28 @@ scys_web/
 └── vite.config.ts          # Vite 配置
 ```
 
-## 🎨 自定义内容
+## 💡 关于数据源
 
-### 添加 HTML 片段
+本项目使用 `assets/sc.db` 作为主数据源，其中包含从「生财有术」社群整理的灵感点子。数据库表结构：
 
-编辑 `scripts/generate_db.js`:
-
-```javascript
-const fragments = [
-  {
-    title: '你的标题',
-    category: '你的分类',
-    content: `<div>你的 HTML 内容</div>`
-  },
-  // 添加更多...
-];
+```sql
+CREATE TABLE sc_topic (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id TEXT NOT NULL,
+  topic_json TEXT NOT NULL,  -- JSON 格式存储标题、内容等
+  created_at DATETIME,
+  topic_created_dt TEXT,
+  topic_created_at INTEGER
+)
 ```
 
-然后重新生成数据库:
+应用会解析 `topic_json` 字段中的数据，提取标题、内容和分类信息进行展示。
 
-```bash
-npm run generate-db
-```
+## 🎨 自定义样式
 
-### 自定义样式
+### 修改主题配色
 
-修改 `src/index.css` 中的设计令牌:
+编辑 [src/index.css](src/index.css) 中的设计令牌：
 
 ```css
 :root {
@@ -105,9 +98,15 @@ npm run generate-db
 }
 ```
 
+### Logo 和品牌
+
+应用使用绿色渐变 Logo（$符号），代表"生财有术"的主题。如需自定义，可在 [App.tsx](src/App.tsx) 中修改 SVG Logo 的渐变色和图标。
+
 ## 🌐 部署
 
-### Vercel (推荐)
+### Vercel（推荐）
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
 
 ```bash
 npm i -g vercel
@@ -116,44 +115,72 @@ vercel
 
 ### Netlify
 
-构建后将 `dist/` 目录拖拽到 Netlify。
+构建后将 `dist/` 目录拖拽到 Netlify，或连接 Git 仓库自动部署。
 
 ### GitHub Pages
 
-1. 修改 `vite.config.ts` 添加 base 路径
-2. 构建并推送 `dist/` 到 gh-pages 分支
+1. 修改 [vite.config.ts](vite.config.ts) 添加 base 路径（如 `/scys_web/`）
+2. 构建：`npm run build`
+3. 推送 `dist/` 到 gh-pages 分支
 
 ### 其他静态托管
 
-上传 `dist/` 目录到任何支持静态文件的服务器。
+上传 `dist/` 目录到任何支持静态文件的服务器（如 Cloudflare Pages、AWS S3 等）。
 
 ## 📊 性能
 
-**构建产物大小:**
+**初次加载产物大小：**
 
 ```
-JS/CSS (gzipped):  ~82 KB
-WASM:             ~644 KB
-Database:          ~20 KB
-总计:             ~746 KB
+JS/CSS (gzipped):   ~82 KB
+WASM:              ~644 KB
+Database (sc.db):  ~数百 KB（取决于数据量）
 ```
 
-**优化策略:**
-- 代码分割 (React、sql.js 独立打包)
-- Terser 压缩
-- 懒加载和按需渲染
+**性能优化策略：**
+- ✅ 代码分割（React、sql.js 独立打包）
+- ✅ Terser 压缩混淆
+- ✅ 虚拟滚动和懒加载（分批渲染 36-48 条）
+- ✅ 带进度条的流式数据库加载
+- ✅ Fragment 缓存机制
 
-## 🗄️ 数据库结构
+## 🗄️ 数据库说明
+
+### 主数据表
 
 ```sql
-CREATE TABLE fragments (
+CREATE TABLE sc_topic (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  content TEXT NOT NULL,
-  category TEXT,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  topic_id TEXT NOT NULL,
+  topic_json TEXT NOT NULL,
+  created_at DATETIME,
+  topic_created_dt TEXT,
+  topic_created_at INTEGER
 )
 ```
+
+### JSON 数据结构
+
+`topic_json` 字段包含：
+```json
+{
+  "showTitle": "灵感标题",
+  "articleContent": "HTML 格式的内容",
+  "menuList": [{"value": "分类标签"}],
+  "gmtCreate": 1234567890,
+  ...
+}
+```
+
+### 示例数据生成
+
+项目包含 [scripts/generate_db.js](scripts/generate_db.js) 脚本，可用于生成测试数据库。运行：
+
+```bash
+npm run generate-db
+```
+
+这会在 `public/` 目录生成 `database.sqlite` 示例文件。
 
 ## 🛠️ 开发
 
@@ -169,10 +196,18 @@ npm run lint         # 运行 ESLint
 
 ### 浏览器兼容性
 
-支持所有现代浏览器 (需要 WebAssembly 支持):
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
+支持所有现代浏览器（需要 WebAssembly 支持）：
+- ✅ Chrome/Edge 90+
+- ✅ Firefox 88+
+- ✅ Safari 14+
+
+## 🎓 技术亮点
+
+1. **智能资源定位**：自动检测 BASE_URL 并正确解析 WASM 和数据库路径
+2. **流式加载**：数据库分块加载，实时显示进度
+3. **虚拟滚动**：初始加载 48 条，滚动时每次加载 36 条，性能优秀
+4. **分类动态展示**：超过 10 个分类时自动收起，可展开查看全部
+5. **Fragment 缓存**：数据库查询结果缓存，避免重复查询
 
 ## 📝 许可证
 
@@ -182,6 +217,10 @@ MIT License
 
 欢迎提交 Issue 和 Pull Request！
 
+## 📄 关于「生财有术」
+
+[生财有术](https://www.shengcaiyoushu.com/) 是一个高质量的创业者社群，汇聚了众多真实的商业案例和创业灵感。本项目用于展示社群中的精华内容。
+
 ---
 
-**享受使用 WASM SQLite Web App! 🎉**
+**享受使用生财有术灵感库！💡✨**
